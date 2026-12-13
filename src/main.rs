@@ -38,7 +38,8 @@ mermaid.initialize({
   securityLevel: 'strict',
   theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default',
 });
-mermaid.run({ querySelector: '.mermaid' }).then(() => {
+// suppressErrors: een fout in één diagram (dat dan een foutmelding toont) houdt de rest niet tegen.
+mermaid.run({ querySelector: '.mermaid', suppressErrors: true }).finally(() => {
   // Brede diagrammen passen in de pagina; een klik wisselt naar ware grootte (met schuifbalk).
   for (const div of document.querySelectorAll('.mermaid')) {
     const svg = div.querySelector('svg');

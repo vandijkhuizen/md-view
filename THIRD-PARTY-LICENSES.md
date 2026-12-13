@@ -7385,6 +7385,8 @@ THE SOFTWARE.
 
 Diagrammen in ```` ```mermaid ````-blokken tekent md-view met [Mermaid](https://github.com/mermaid-js/mermaid) 12.4.1 (mermaid.min.js, ingebakken in de exe). Die bundel bevat ook de npm-pakketten hieronder; welke en in welke versie komt uit de source map van de bundel. Gemaakt met `python tools/mermaid.py`.
 
+Mermaid bundelt ook zijn eigen voorgebouwde parser (@mermaid-js/parser 2.0.1). De pakketten die daarin zitten (zoals langium en vscode-jsonrpc) en hun versies komen uit de source maps van dat gepubliceerde pakket; vscode-uri en path-browserify volgen uit de afhankelijkheden van langium en vscode-uri.
+
 ### mermaid 12.4.1 (LICENSE)
 
 ````text
@@ -7472,8 +7474,10 @@ SOFTWARE.
 | @chevrotain/regexp-to-ast | 13.2.0 | Apache-2.0 | git://github.com/Chevrotain/chevrotain.git |
 | @chevrotain/utils | 13.2.0 | Apache-2.0 | git://github.com/Chevrotain/chevrotain.git |
 | @iconify/utils | 3.0.2 | MIT | https://github.com/iconify/iconify.git |
+| @mermaid-js/parser | 2.0.1 | MIT | https://github.com/mermaid-js/mermaid.git |
 | @upsetjs/venn.js | 2.0.0 | MIT | https://github.com/upsetjs/venn.js.git |
 | chevrotain | 13.2.0 | Apache-2.0 | git://github.com/Chevrotain/chevrotain.git |
+| chevrotain-allstar | 0.5.0 | MIT | https://github.com/langium/chevrotain-allstar.git |
 | cose-base | 1.0.3 | MIT | https://github.com/iVis-at-Bilkent/cose-base.git |
 | cose-base | 2.2.0 | MIT | https://github.com/iVis-at-Bilkent/cose-base.git |
 | cytoscape | 3.34.0 | MIT | https://github.com/cytoscape/cytoscape.js.git |
@@ -7524,13 +7528,20 @@ SOFTWARE.
 | js-yaml | 4.3.2 | MIT | https://github.com/nodeca/js-yaml.git |
 | katex | 0.18.11 | MIT | https://github.com/KaTeX/KaTeX.git |
 | khroma | 2.1.0 | ? | https://github.com/fabiospampinato/khroma.git |
+| langium | 4.4.0 | MIT | https://github.com/eclipse-langium/langium.git |
 | layout-base | 1.0.2 | MIT | https://github.com/iVis-at-Bilkent/layout-base.git |
 | layout-base | 2.0.1 | MIT | https://github.com/iVis-at-Bilkent/layout-base.git |
 | lodash-es | 4.18.1 | MIT | https://github.com/lodash/lodash.git |
 | marked | 16.3.0 | MIT | git://github.com/markedjs/marked.git |
+| path-browserify | 1.0.1 | MIT | git://github.com/browserify/path-browserify.git |
 | roughjs | 4.6.6 | MIT | https://github.com/pshihn/rough.git |
 | stylis | 4.3.6 | MIT | https://github.com/thysultan/stylis.js.git |
 | ts-dedent | 2.2.0 | MIT | https://github.com/tamino-martinius/node-ts-dedent.git |
+| vscode-jsonrpc | 9.0.3 | MIT | https://github.com/Microsoft/vscode-languageserver-node.git |
+| vscode-languageserver-protocol | 3.18.4 | MIT | https://github.com/Microsoft/vscode-languageserver-node.git |
+| vscode-languageserver-textdocument | 1.0.15 | MIT | https://github.com/Microsoft/vscode-languageserver-node.git |
+| vscode-languageserver-types | 3.18.4 | MIT | https://github.com/Microsoft/vscode-languageserver-node.git |
+| vscode-uri | 3.1.0 | MIT | https://github.com/microsoft/vscode-uri.git |
 
 Zonder licentiebestand in het npm-pakket (licentie volgens package.json): fastdom 1.0.12 (MIT).
 
@@ -7805,6 +7816,35 @@ SOFTWARE.
 </details>
 
 <details>
+<summary>@mermaid-js/parser 2.0.1</summary>
+
+````text
+The MIT License (MIT)
+
+Copyright (c) 2023 Yokozuna59
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+````
+
+</details>
+
+<details>
 <summary>@upsetjs/venn.js 2.0.0</summary>
 
 ````text
@@ -7830,6 +7870,30 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+````
+
+</details>
+
+<details>
+<summary>chevrotain-allstar 0.5.0</summary>
+
+````text
+Copyright 2022 TypeFox GmbH
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+associated documentation files (the "Software"), to deal in the Software without restriction,
+including without limitation the rights to use, copy, modify, merge, publish, distribute,
+sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or
+substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING
+BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ````
 
 </details>
@@ -9263,6 +9327,30 @@ DEALINGS IN THE SOFTWARE.
 </details>
 
 <details>
+<summary>langium 4.4.0</summary>
+
+````text
+Copyright 2021 TypeFox GmbH
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+associated documentation files (the "Software"), to deal in the Software without restriction,
+including without limitation the rights to use, copy, modify, merge, publish, distribute,
+sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or
+substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING
+BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+````
+
+</details>
+
+<details>
 <summary>layout-base 1.0.2, layout-base 2.0.1</summary>
 
 ````text
@@ -9399,6 +9487,34 @@ This software is provided by the copyright holders and contributors “as is” 
 </details>
 
 <details>
+<summary>path-browserify 1.0.1</summary>
+
+````text
+MIT License
+
+Copyright (c) 2013 James Halliday
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+````
+
+</details>
+
+<details>
 <summary>roughjs 4.6.6</summary>
 
 ````text
@@ -9481,6 +9597,42 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+````
+
+</details>
+
+<details>
+<summary>vscode-jsonrpc 9.0.3, vscode-languageserver-protocol 3.18.4, vscode-languageserver-textdocument 1.0.15, vscode-languageserver-types 3.18.4</summary>
+
+````text
+Copyright (c) Microsoft Corporation
+
+All rights reserved.
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED *AS IS*, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+````
+
+</details>
+
+<details>
+<summary>vscode-uri 3.1.0</summary>
+
+````text
+The MIT License (MIT)
+
+Copyright (c) Microsoft
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ````
 
 </details>

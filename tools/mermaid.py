@@ -65,18 +65,103 @@ def license_texts(tar):
     return sorted(out)
 
 
-def bundled(sourcemap):
-    """(naam, versie) van alle npm-pakketten in de bundel, uit de pnpm-paden."""
-    found = set()
-    for src in json.loads(sourcemap)["sources"]:
-        m = PNPM_RE.search(src)
-        if not m:
+def packument(name):
+    return json.loads(get(f"{REGISTRY}/{name}"))
+
+
+def resolve(name, rng, before):
+    """Hoogste versie van name binnen rng (exact, ~ of ^), gepubliceerd vóór before."""
+    doc = packument(name)
+
+    def key(v):
+        return tuple(int(x) for x in v.split("."))
+
+    base = rng.lstrip("~^")
+    lo = key(base)
+    ok = []
+    for v, t in doc["time"].items():
+        if not re.fullmatch(r"\d+\.\d+\.\d+", v) or t > before or v not in doc["versions"]:
             continue
-        name, folder = m.group(2), m.group(1)
-        # map: naam@versie, met '+' voor '/' in scoped namen, soms gevolgd door _peer of _patch_hash
-        version = folder.split("_")[0].rsplit("@", 1)[1]
-        found.add((name, version))
-    return sorted(found)
+        k = key(v)
+        if rng[0] == "~":
+            match = k[:2] == lo[:2] and k >= lo
+        elif rng[0] == "^":
+            match = k >= lo and (k[0] == lo[0] if lo[0] else k[:2] == lo[:2])
+        else:
+            match = v == base
+        if match:
+            ok.append(k)
+    if not ok:
+        raise SystemExit(f"geen versie van {name} voor {rng} vóór {before}")
+    return ".".join(map(str, max(ok)))
+
+
+def pnpm(src):
+    """(naam, versie) uit een pnpm-pad, of None."""
+    m = PNPM_RE.search(src)
+    if not m:
+        return None
+    # map: naam@versie, met '+' voor '/' in scoped namen, soms gevolgd door _peer of _patch_hash
+    return m.group(2), m.group(1).split("_")[0].rsplit("@", 1)[1]
+
+
+def bundled(sourcemap, meta, published):
+    """(naam, versie) van alle npm-pakketten in de bundel, plus een toelichting.
+
+    Elke bron in de source map moet toe te wijzen zijn, anders stopt het script:
+    - pnpm-paden (.pnpm/naam@versie/...): dat pakket in die versie;
+    - ../src/...: Mermaids eigen code (LICENSE van mermaid);
+    - .../parser/dist/...: het voorgebouwde @mermaid-js/parser uit dezelfde monorepo. Dat bundelt
+      zelf ook pakketten (langium, vscode-jsonrpc, ...); die komen uit de source maps van het
+      gepubliceerde @mermaid-js/parser-pakket.
+    """
+    found, notes, unknown = set(), [], []
+    parser = False
+    for src in json.loads(sourcemap)["sources"]:
+        if hit := pnpm(src):
+            found.add(hit)
+        elif src.startswith("../src/"):
+            pass
+        elif "/parser/dist/" in src:
+            parser = True
+        else:
+            unknown.append(src)
+    if parser:
+        pv = resolve("@mermaid-js/parser", meta["dependencies"]["@mermaid-js/parser"], published)
+        found.add(("@mermaid-js/parser", pv))
+        _, ptar = tarball("@mermaid-js/parser", pv)
+        webpack = False
+        for m in ptar.getmembers():
+            if not (m.name.endswith(".map") and "mermaid-parser.core" in m.name):
+                continue
+            for src in json.loads(member(ptar, m.name))["sources"]:
+                if hit := pnpm(src):
+                    found.add(hit)
+                elif src.startswith("webpack://LIB/"):
+                    webpack = True  # de webpack-build van vscode-uri (met path-browserify)
+                elif re.match(r"(\.\./)+src/", src):
+                    pass  # code van @mermaid-js/parser zelf
+                else:
+                    unknown.append(f"@mermaid-js/parser {pv}: {src}")
+        if webpack:
+            lv = next((v for n, v in found if n == "langium"), None)
+            if not lv:
+                raise SystemExit("webpack-bronnen in de parser, maar geen langium om vscode-uri te bepalen")
+            lmeta = json.loads(get(f"{REGISTRY}/langium/{lv}"))
+            uv = resolve("vscode-uri", lmeta["dependencies"]["vscode-uri"], published)
+            found.add(("vscode-uri", uv))
+            umeta = json.loads(get(f"{REGISTRY}/vscode-uri/{uv}"))
+            rng = (umeta.get("devDependencies") or {}).get("path-browserify")
+            if rng:
+                found.add(("path-browserify", resolve("path-browserify", rng, published)))
+        notes.append(
+            f"Mermaid bundelt ook zijn eigen voorgebouwde parser (@mermaid-js/parser {pv}). De pakketten "
+            "die daarin zitten (zoals langium en vscode-jsonrpc) en hun versies komen uit de source maps "
+            "van dat gepubliceerde pakket; vscode-uri en path-browserify volgen uit de afhankelijkheden "
+            "van langium en vscode-uri.")
+    if unknown:
+        raise SystemExit("niet toe te wijzen bronnen in de source map:\n  " + "\n  ".join(unknown[:20]))
+    return sorted(found), notes
 
 
 def norm(text):
@@ -98,7 +183,7 @@ def main(argv):
         raise SystemExit("mermaid.min.js bevat </script en kan niet inline in de pagina")
     own = license_texts(tar)
     sourcemap = member(tar, "package/dist/mermaid.min.js.map")
-    pkgs = bundled(sourcemap)
+    pkgs, notes = bundled(sourcemap, meta, packument("mermaid")["time"][version])
 
     texts = {}  # hash -> [tekst, [pakketten]]
     rows = []
@@ -123,6 +208,7 @@ def main(argv):
           f"[Mermaid](https://github.com/mermaid-js/mermaid) {version} (mermaid.min.js, ingebakken in de exe). "
           "Die bundel bevat ook de npm-pakketten hieronder; welke en in welke versie komt uit de "
           "source map van de bundel. Gemaakt met `python tools/mermaid.py`.\n"]
+    md += [n + "\n" for n in notes]
     for fname, text in own:
         md.append(f"### mermaid {version} ({fname})\n")
         md.append(fence(text))
