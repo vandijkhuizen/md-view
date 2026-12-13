@@ -3,6 +3,7 @@ name = "md-view"
 version = "0.1.0"
 edition = "2024"
 publish = false
+license = "MIT"
 description = "Toont Markdown-bestanden in GitHub-stijl in een licht Edge-venster (offline)."
 
 [dependencies]

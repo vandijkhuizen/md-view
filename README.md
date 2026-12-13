@@ -57,3 +57,7 @@ md-view.exe <bestand.md> --out x.html    # schrijft alleen de HTML (voor tests)
 Daarna zelf als standaard kiezen: rechtsklik op een `.md`-bestand → *Openen met* → *Andere app kiezen* → *Markdown-viewer* → *Altijd*. Windows laat een programma de standaard-app niet zelf instellen.
 
 Ongedaan maken: `.\koppel-md.ps1 -Verwijder`.
+
+## Licentie
+
+[MIT](LICENSE)
