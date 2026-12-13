@@ -63,8 +63,10 @@ Ongedaan maken: `.\koppel-md.ps1 -Verwijder`.
 
 [MIT](LICENSE)
 
-md-view.exe bevat code van andere projecten (crates, Oniguruma en de syntaxdefinities van two-face). Hun licenties staan in [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md); geef dat bestand mee als je de exe verspreidt. Na een update van de crates maak je het opnieuw met:
+md-view.exe bevat code van andere projecten: de Rust-standaardbibliotheek, crates, Oniguruma en de syntaxdefinities van two-face. Hun licenties staan in [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md); geef dat bestand mee als je de exe verspreidt. Na een update van de crates maak je het opnieuw met:
 
 ```powershell
 python tools/third_party.py
 ```
+
+De CI waarschuwt als het bestand in de repo verouderd is, en zet altijd een vers overzicht naast `md-view.exe` in de download.

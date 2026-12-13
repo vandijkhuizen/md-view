@@ -3,70 +3,125 @@
 md-view.exe bevat code van de onderstaande projecten. Hun licenties staan hieronder.
 Dit bestand is gemaakt met `python tools/third_party.py`; maak het opnieuw na een update van de crates.
 
+## Rust-standaardbibliotheek
+
+Elke Rust-exe bevat delen van de Rust-standaardbibliotheek (`std`, `core`, `alloc`).
+
+- Licentie: MIT OR Apache-2.0. Copyright: The Rust Project Developers (zie https://thanks.rust-lang.org).
+- `library/core/src/unicode`: Unicode-3.0, Copyright 1991-2024 Unicode, Inc. De tekst van die licentie staat hieronder bij de Unicode-crates.
+- De Apache-2.0-tekst staat hieronder bij de crates die hem ook gebruiken.
+- Het volledige overzicht, met de crates die de standaardbibliotheek zelf gebruikt, staat in `COPYRIGHT-library.html` bij de Rust-toolchain (`rustup component add rust-docs`, map `share/doc/rust`).
+
+MIT-licentie van de Rust-standaardbibliotheek:
+
+````text
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+````
+
 ## Crates
 
-| Crate | Versie | Licentie | Bron |
-|---|---|---|---|
-| adler2 | 2.0.1 | 0BSD OR MIT OR Apache-2.0 | https://github.com/oyvindln/adler2 |
-| aho-corasick | 1.1.5 | Unlicense OR MIT | https://github.com/BurntSushi/aho-corasick |
-| base64 | 0.23.1 | MIT OR Apache-2.0 | https://github.com/marshallpierce/rust-base64 |
-| bincode | 1.3.3 | MIT | https://github.com/servo/bincode |
-| bit-set | 0.8.0 | Apache-2.0 OR MIT | https://github.com/contain-rs/bit-set |
-| bit-vec | 0.8.0 | Apache-2.0 OR MIT | https://github.com/contain-rs/bit-vec |
-| bitflags | 2.13.2 | MIT OR Apache-2.0 | https://github.com/bitflags/bitflags |
-| caseless | 0.2.2 | MIT | https://github.com/unicode-rs/rust-caseless |
-| cfg-if | 1.0.5 | MIT OR Apache-2.0 | https://github.com/rust-lang/cfg-if |
-| comrak | 1.4.0 | BSD-2-Clause | https://github.com/kivikakk/comrak |
-| crc32fast | 1.5.6 | MIT OR Apache-2.0 | https://github.com/srijs/rust-crc32fast |
-| deranged | 0.5.9 | MIT OR Apache-2.0 | https://github.com/jhpratt/deranged |
-| equivalent | 1.0.3 | Apache-2.0 OR MIT | https://github.com/indexmap-rs/equivalent |
-| fancy-regex | 0.16.2 | MIT | https://github.com/fancy-regex/fancy-regex |
-| fearless_simd | 1.3.0 | Apache-2.0 OR MIT | https://github.com/linebender/fearless_simd |
-| finl_unicode | 1.5.1 | (MIT OR Apache-2.0) AND Unicode-DFS-2016 | https://github.com/dahosek/finl_unicode |
-| flate2 | 1.1.11 | MIT OR Apache-2.0 | https://github.com/rust-lang/flate2-rs |
-| fnv | 1.0.7 | Apache-2.0 / MIT | https://github.com/servo/rust-fnv |
-| hashbrown | 0.17.2 | MIT OR Apache-2.0 | https://github.com/rust-lang/hashbrown |
-| indexmap | 2.15.0 | Apache-2.0 OR MIT | https://github.com/indexmap-rs/indexmap |
-| itoa | 1.0.19 | MIT OR Apache-2.0 | https://github.com/dtolnay/itoa |
-| libc | 0.2.191 | MIT OR Apache-2.0 | https://github.com/rust-lang/libc |
-| linked-hash-map | 0.5.6 | MIT/Apache-2.0 | https://github.com/contain-rs/linked-hash-map |
-| memchr | 2.8.4 | Unlicense OR MIT | https://github.com/BurntSushi/memchr |
-| memchr-n | 0.1.10 | MIT OR Apache-2.0 | https://github.com/Dr-Emann/memchr_n |
-| miniz_oxide | 0.9.1 | MIT OR Zlib OR Apache-2.0 | https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide |
-| num-conv | 0.2.2 | MIT OR Apache-2.0 | https://github.com/jhpratt/num-conv |
-| once_cell | 1.21.4 | MIT OR Apache-2.0 | https://github.com/matklad/once_cell |
-| onig | 6.5.3 | MIT | https://github.com/iwillspeak/rust-onig |
-| onig_sys | 69.9.3 | MIT | https://github.com/rust-onig/rust-onig |
-| phf | 0.14.0 | MIT | https://github.com/rust-phf/rust-phf |
-| phf_shared | 0.14.0 | MIT | https://github.com/rust-phf/rust-phf |
-| plist | 1.10.5 | MIT | https://github.com/ebarnard/rust-plist/ |
-| powerfmt | 0.2.1 | MIT OR Apache-2.0 | https://github.com/jhpratt/powerfmt |
-| quick-xml | 0.42.0 | MIT | https://github.com/tafia/quick-xml |
-| regex-automata | 0.4.19 | MIT OR Apache-2.0 | https://github.com/rust-lang/regex |
-| regex-syntax | 0.8.12 | MIT OR Apache-2.0 | https://github.com/rust-lang/regex |
-| rustc-hash | 2.1.4 | Apache-2.0 OR MIT | https://github.com/rust-lang/rustc-hash |
-| same-file | 1.0.6 | Unlicense/MIT | https://github.com/BurntSushi/same-file |
-| serde | 1.0.230 | MIT OR Apache-2.0 | https://github.com/serde-rs/serde |
-| serde_core | 1.0.230 | MIT OR Apache-2.0 | https://github.com/serde-rs/serde |
-| serde_json | 1.0.157 | MIT OR Apache-2.0 | https://github.com/serde-rs/json |
-| simd-adler32 | 0.3.10 | MIT | https://github.com/mcountryman/simd-adler32 |
-| siphasher | 1.0.5 | MIT OR Apache-2.0 | https://github.com/jedisct1/rust-siphash |
-| smallvec | 1.16.6 | MIT OR Apache-2.0 | https://github.com/smallvec/smallvec |
-| syntect | 5.3.0 | MIT | https://github.com/trishume/syntect |
-| thiserror | 2.0.21 | MIT OR Apache-2.0 | https://github.com/dtolnay/thiserror |
-| time | 0.3.55 | MIT OR Apache-2.0 | https://github.com/time-rs/time |
-| time-core | 0.1.9 | MIT OR Apache-2.0 | https://github.com/time-rs/time |
-| tinyvec | 1.13.3 | Zlib OR Apache-2.0 OR MIT | https://github.com/Lokathor/tinyvec |
-| two-face | 0.5.3+bat-0.27.0 | MIT OR Apache-2.0 | https://codeberg.org/CosmicHarper/two-face |
-| typed-arena | 2.0.2 | MIT | https://github.com/SimonSapin/rust-typed-arena |
-| unicode-normalization | 0.1.26 | (MIT OR Apache-2.0) AND Unicode-3.0 | https://github.com/unicode-rs/unicode-normalization |
-| walkdir | 2.5.1 | Unlicense/MIT | https://github.com/BurntSushi/walkdir |
-| winapi-util | 0.1.11 | Unlicense OR MIT | https://github.com/BurntSushi/winapi-util |
-| windows-link | 0.2.1 | MIT OR Apache-2.0 | https://github.com/microsoft/windows-rs |
-| windows-sys | 0.61.2 | MIT OR Apache-2.0 | https://github.com/microsoft/windows-rs |
-| yaml-rust | 0.4.5 | MIT/Apache-2.0 | https://github.com/chyh1990/yaml-rust |
-| zlib-rs | 0.6.9 | Zlib | https://github.com/trifectatechfoundation/zlib-rs |
-| zmij | 1.0.23 | MIT | https://github.com/dtolnay/zmij |
+*in exe*: de code zit in md-view.exe. *bij bouwen*: draait alleen tijdens het bouwen (build-script of proc-macro), maar kan code of gegevens in de exe zetten.
+
+| Crate | Versie | Licentie | Soort | Bron |
+|---|---|---|---|---|
+| adler2 | 2.0.1 | 0BSD OR MIT OR Apache-2.0 | in exe | https://github.com/oyvindln/adler2 |
+| aho-corasick | 1.1.5 | Unlicense OR MIT | in exe | https://github.com/BurntSushi/aho-corasick |
+| base64 | 0.23.1 | MIT OR Apache-2.0 | in exe | https://github.com/marshallpierce/rust-base64 |
+| bincode | 1.3.3 | MIT | in exe | https://github.com/servo/bincode |
+| bit-set | 0.8.0 | Apache-2.0 OR MIT | in exe | https://github.com/contain-rs/bit-set |
+| bit-vec | 0.8.0 | Apache-2.0 OR MIT | in exe | https://github.com/contain-rs/bit-vec |
+| bitflags | 2.13.2 | MIT OR Apache-2.0 | in exe | https://github.com/bitflags/bitflags |
+| caseless | 0.2.2 | MIT | in exe | https://github.com/unicode-rs/rust-caseless |
+| cc | 1.14.0 | MIT OR Apache-2.0 | bij bouwen | https://github.com/rust-lang/cc-rs |
+| cfg-if | 1.0.5 | MIT OR Apache-2.0 | in exe | https://github.com/rust-lang/cfg-if |
+| comrak | 1.4.0 | BSD-2-Clause | in exe | https://github.com/kivikakk/comrak |
+| crc32fast | 1.5.6 | MIT OR Apache-2.0 | in exe | https://github.com/srijs/rust-crc32fast |
+| deranged | 0.5.9 | MIT OR Apache-2.0 | in exe | https://github.com/jhpratt/deranged |
+| entities | 1.0.1 | MIT | bij bouwen | https://github.com/p-jackson/entities |
+| equivalent | 1.0.3 | Apache-2.0 OR MIT | in exe | https://github.com/indexmap-rs/equivalent |
+| fancy-regex | 0.16.2 | MIT | in exe | https://github.com/fancy-regex/fancy-regex |
+| fastrand | 2.5.0 | Apache-2.0 OR MIT | bij bouwen | https://github.com/smol-rs/fastrand |
+| fearless_simd | 1.3.0 | Apache-2.0 OR MIT | in exe | https://github.com/linebender/fearless_simd |
+| fearless_simd_macros | 0.1.0 | Apache-2.0 OR MIT | bij bouwen | https://github.com/linebender/fearless_simd |
+| find-msvc-tools | 0.1.18 | MIT OR Apache-2.0 | bij bouwen | https://github.com/rust-lang/cc-rs |
+| finl_unicode | 1.5.1 | (MIT OR Apache-2.0) AND Unicode-DFS-2016 | in exe | https://github.com/dahosek/finl_unicode |
+| flate2 | 1.1.11 | MIT OR Apache-2.0 | in exe | https://github.com/rust-lang/flate2-rs |
+| fnv | 1.0.7 | Apache-2.0 / MIT | in exe | https://github.com/servo/rust-fnv |
+| hashbrown | 0.17.2 | MIT OR Apache-2.0 | in exe | https://github.com/rust-lang/hashbrown |
+| indexmap | 2.15.0 | Apache-2.0 OR MIT | in exe | https://github.com/indexmap-rs/indexmap |
+| itoa | 1.0.19 | MIT OR Apache-2.0 | in exe | https://github.com/dtolnay/itoa |
+| libc | 0.2.191 | MIT OR Apache-2.0 | in exe | https://github.com/rust-lang/libc |
+| linked-hash-map | 0.5.6 | MIT/Apache-2.0 | in exe | https://github.com/contain-rs/linked-hash-map |
+| memchr | 2.8.4 | Unlicense OR MIT | in exe | https://github.com/BurntSushi/memchr |
+| memchr-n | 0.1.10 | MIT OR Apache-2.0 | in exe | https://github.com/Dr-Emann/memchr_n |
+| miniz_oxide | 0.9.1 | MIT OR Zlib OR Apache-2.0 | in exe | https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide |
+| num-conv | 0.2.2 | MIT OR Apache-2.0 | in exe | https://github.com/jhpratt/num-conv |
+| once_cell | 1.21.4 | MIT OR Apache-2.0 | in exe | https://github.com/matklad/once_cell |
+| onig | 6.5.3 | MIT | in exe | https://github.com/iwillspeak/rust-onig |
+| onig_sys | 69.9.3 | MIT | in exe | https://github.com/rust-onig/rust-onig |
+| phf | 0.14.0 | MIT | in exe | https://github.com/rust-phf/rust-phf |
+| phf_codegen | 0.14.0 | MIT | bij bouwen | https://github.com/rust-phf/rust-phf |
+| phf_generator | 0.14.0 | MIT | bij bouwen | https://github.com/rust-phf/rust-phf |
+| phf_shared | 0.14.0 | MIT | in exe | https://github.com/rust-phf/rust-phf |
+| pkg-config | 0.3.34 | MIT OR Apache-2.0 | bij bouwen | https://github.com/rust-lang/pkg-config-rs |
+| plist | 1.10.5 | MIT | in exe | https://github.com/ebarnard/rust-plist/ |
+| powerfmt | 0.2.1 | MIT OR Apache-2.0 | in exe | https://github.com/jhpratt/powerfmt |
+| proc-macro2 | 1.0.107 | MIT OR Apache-2.0 | bij bouwen | https://github.com/dtolnay/proc-macro2 |
+| quick-xml | 0.42.0 | MIT | in exe | https://github.com/tafia/quick-xml |
+| quote | 1.0.47 | MIT OR Apache-2.0 | bij bouwen | https://github.com/dtolnay/quote |
+| regex-automata | 0.4.19 | MIT OR Apache-2.0 | in exe | https://github.com/rust-lang/regex |
+| regex-syntax | 0.8.12 | MIT OR Apache-2.0 | in exe | https://github.com/rust-lang/regex |
+| rustc-hash | 2.1.4 | Apache-2.0 OR MIT | in exe | https://github.com/rust-lang/rustc-hash |
+| same-file | 1.0.6 | Unlicense/MIT | in exe | https://github.com/BurntSushi/same-file |
+| serde | 1.0.230 | MIT OR Apache-2.0 | in exe | https://github.com/serde-rs/serde |
+| serde_core | 1.0.230 | MIT OR Apache-2.0 | in exe | https://github.com/serde-rs/serde |
+| serde_derive | 1.0.230 | MIT OR Apache-2.0 | bij bouwen | https://github.com/serde-rs/serde |
+| serde_json | 1.0.157 | MIT OR Apache-2.0 | in exe | https://github.com/serde-rs/json |
+| shlex | 2.0.1 | MIT OR Apache-2.0 | bij bouwen | https://github.com/comex/rust-shlex |
+| simd-adler32 | 0.3.10 | MIT | in exe | https://github.com/mcountryman/simd-adler32 |
+| siphasher | 1.0.5 | MIT OR Apache-2.0 | in exe | https://github.com/jedisct1/rust-siphash |
+| smallvec | 1.16.6 | MIT OR Apache-2.0 | in exe | https://github.com/smallvec/smallvec |
+| syn | 3.0.10 | MIT OR Apache-2.0 | bij bouwen | https://github.com/dtolnay/syn |
+| syntect | 5.3.0 | MIT | in exe | https://github.com/trishume/syntect |
+| thiserror | 2.0.21 | MIT OR Apache-2.0 | in exe | https://github.com/dtolnay/thiserror |
+| thiserror-impl | 2.0.21 | MIT OR Apache-2.0 | bij bouwen | https://github.com/dtolnay/thiserror |
+| time | 0.3.55 | MIT OR Apache-2.0 | in exe | https://github.com/time-rs/time |
+| time-core | 0.1.9 | MIT OR Apache-2.0 | in exe | https://github.com/time-rs/time |
+| time-macros | 0.2.32 | MIT OR Apache-2.0 | bij bouwen | https://github.com/time-rs/time |
+| tinyvec | 1.13.3 | Zlib OR Apache-2.0 OR MIT | in exe | https://github.com/Lokathor/tinyvec |
+| two-face | 0.5.3+bat-0.27.0 | MIT OR Apache-2.0 | in exe | https://codeberg.org/CosmicHarper/two-face |
+| typed-arena | 2.0.2 | MIT | in exe | https://github.com/SimonSapin/rust-typed-arena |
+| unicode-ident | 1.0.27 | (MIT OR Apache-2.0) AND Unicode-3.0 | bij bouwen | https://github.com/dtolnay/unicode-ident |
+| unicode-normalization | 0.1.26 | (MIT OR Apache-2.0) AND Unicode-3.0 | in exe | https://github.com/unicode-rs/unicode-normalization |
+| walkdir | 2.5.1 | Unlicense/MIT | in exe | https://github.com/BurntSushi/walkdir |
+| winapi-util | 0.1.11 | Unlicense OR MIT | in exe | https://github.com/BurntSushi/winapi-util |
+| windows-link | 0.2.1 | MIT OR Apache-2.0 | in exe | https://github.com/microsoft/windows-rs |
+| windows-sys | 0.61.2 | MIT OR Apache-2.0 | in exe | https://github.com/microsoft/windows-rs |
+| yaml-rust | 0.4.5 | MIT/Apache-2.0 | in exe | https://github.com/chyh1990/yaml-rust |
+| zlib-rs | 0.6.9 | Zlib | in exe | https://github.com/trifectatechfoundation/zlib-rs |
+| zmij | 1.0.23 | MIT | in exe | https://github.com/dtolnay/zmij |
 
 ## Licentieteksten
 
@@ -293,7 +348,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ````
 
-### adler2 2.0.1, finl_unicode 1.5.1, itoa 1.0.19, once_cell 1.21.4, rustc-hash 2.1.4, serde 1.0.230, serde_core 1.0.230, serde_json 1.0.157, siphasher 1.0.5, thiserror 2.0.21, tinyvec 1.13.3, zmij 1.0.23
+### adler2 2.0.1, fastrand 2.5.0, finl_unicode 1.5.1, itoa 1.0.19, once_cell 1.21.4, proc-macro2 1.0.107, quote 1.0.47, rustc-hash 2.1.4, serde 1.0.230, serde_core 1.0.230, serde_derive 1.0.230, serde_json 1.0.157, siphasher 1.0.5, syn 3.0.10, thiserror 2.0.21, thiserror-impl 2.0.21, tinyvec 1.13.3, unicode-ident 1.0.27, zmij 1.0.23
 
 ````text
 Permission is hereby granted, free of charge, to any
@@ -384,7 +439,7 @@ OTHER DEALINGS IN THE SOFTWARE.
 For more information, please refer to <http://unlicense.org/>
 ````
 
-### base64 0.23.1, bit-set 0.8.0, bit-vec 0.8.0, bitflags 2.13.2, cfg-if 1.0.5, equivalent 1.0.3, flate2 1.1.11, fnv 1.0.7, hashbrown 0.17.2, indexmap 2.15.0, linked-hash-map 0.5.6, once_cell 1.21.4, regex-automata 0.4.19, regex-syntax 0.8.12, siphasher 1.0.5, smallvec 1.16.6, tinyvec 1.13.3, unicode-normalization 0.1.26, yaml-rust 0.4.5
+### base64 0.23.1, bit-set 0.8.0, bit-vec 0.8.0, bitflags 2.13.2, cc 1.14.0, cfg-if 1.0.5, equivalent 1.0.3, fastrand 2.5.0, find-msvc-tools 0.1.18, flate2 1.1.11, fnv 1.0.7, hashbrown 0.17.2, indexmap 2.15.0, linked-hash-map 0.5.6, once_cell 1.21.4, pkg-config 0.3.34, regex-automata 0.4.19, regex-syntax 0.8.12, siphasher 1.0.5, smallvec 1.16.6, tinyvec 1.13.3, unicode-normalization 0.1.26, yaml-rust 0.4.5
 
 ````text
                               Apache License
@@ -729,7 +784,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ````
 
-### cfg-if 1.0.5
+### cc 1.14.0, cfg-if 1.0.5, find-msvc-tools 0.1.18, pkg-config 0.3.34
 
 ````text
 Copyright (c) 2014 Alex Crichton
@@ -1430,6 +1485,29 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ````
 
+### entities 1.0.1
+
+````text
+Copyright (c) 2016 Philip Jackson
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+````
+
 ### equivalent 1.0.3
 
 ````text
@@ -1486,7 +1564,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ````
 
-### fearless_simd 1.3.0, finl_unicode 1.5.1, itoa 1.0.19, libc 0.2.191, miniz_oxide 0.9.1, num-conv 0.2.2, rustc-hash 2.1.4, serde 1.0.230, serde_core 1.0.230, serde_json 1.0.157, thiserror 2.0.21, time 0.3.55, time-core 0.1.9
+### fearless_simd 1.3.0, fearless_simd_macros 0.1.0, finl_unicode 1.5.1, itoa 1.0.19, libc 0.2.191, miniz_oxide 0.9.1, num-conv 0.2.2, proc-macro2 1.0.107, quote 1.0.47, rustc-hash 2.1.4, serde 1.0.230, serde_core 1.0.230, serde_derive 1.0.230, serde_json 1.0.157, syn 3.0.10, thiserror 2.0.21, thiserror-impl 2.0.21, time 0.3.55, time-core 0.1.9, time-macros 0.2.32, unicode-ident 1.0.27
 
 ````text
                                  Apache License
@@ -1697,7 +1775,37 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ````
 
-### finl_unicode 1.5.1, unicode-normalization 0.1.26
+### fearless_simd_macros 0.1.0
+
+````text
+Copyright (c) 2026 The Fearless SIMD authors
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+````
+
+### finl_unicode 1.5.1, unicode-ident 1.0.27, unicode-normalization 0.1.26
 
 ````text
 UNICODE LICENSE V3
@@ -2326,7 +2434,7 @@ OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
 SUCH DAMAGE.
 ````
 
-### phf 0.14.0, phf_shared 0.14.0
+### phf 0.14.0, phf_codegen 0.14.0, phf_generator 0.14.0, phf_shared 0.14.0
 
 ````text
 The MIT License (MIT)
@@ -2660,6 +2768,50 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ````
 
+### shlex 2.0.1
+
+````text
+Copyright 2015 Nicholas Allegra (comex).
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+````
+
+### shlex 2.0.1
+
+````text
+The MIT License (MIT)
+
+Copyright (c) 2015 Nicholas Allegra (comex).
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+````
+
 ### simd-adler32 0.3.10
 
 ````text
@@ -2754,7 +2906,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ````
 
-### time 0.3.55, time-core 0.1.9
+### time 0.3.55, time-core 0.1.9, time-macros 0.2.32
 
 ````text
 Copyright (c) Jacob Pratt et al.

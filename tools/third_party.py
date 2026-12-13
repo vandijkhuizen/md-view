@@ -4,13 +4,19 @@ Gebruik (vanuit de repo-map, na `cargo fetch`):
 
     python tools/third_party.py
 
-- Crates: alle gewone (geen build- of dev-)afhankelijkheden voor Windows x64, via `cargo metadata`.
-  Proc-macro-crates (en wat alleen zij gebruiken) draaien alleen bij het compileren en tellen niet mee.
+- Rust-standaardbibliotheek (std, core, alloc): zit in elke Rust-exe; staat niet in `cargo metadata`.
+- Crates: alle gewone en build-afhankelijkheden voor Windows x64 (geen dev-), via `cargo metadata`.
+  Per crate staat erbij of hij in de exe komt of alleen bij het bouwen draait (build-scripts,
+  proc-macro's). Ook die laatste tellen mee: zij kunnen code of gegevens in de exe zetten,
+  zoals de HTML-entiteiten uit `entities` die comrak bij het bouwen inbakt.
   De licentieteksten komen uit de broncode van de crates in de Cargo-cache.
   Gelijke teksten worden één keer opgenomen, met de crates die ze gebruiken erbij.
 - Oniguruma: de C-bibliotheek die onig_sys meebouwt, met zijn eigen COPYING.
 - two-face: de licenties van de meegeleverde syntaxdefinities die vermelding vereisen
   (uit generated/acknowledgements_full.bin in de crate).
+
+Met --check wordt niets geschreven: het script meldt alleen of het bestand verouderd is
+(exitcode 1). De CI gebruikt dat voor een waarschuwing.
 """
 import hashlib
 import json
@@ -35,23 +41,86 @@ def metadata():
     return json.loads(out)
 
 
-def runtime_packages(meta):
-    """Pakketten die via gewone afhankelijkheden in de exe komen (zonder de root zelf)."""
-    pkgs = {p["id"]: p for p in meta["packages"]}
-    nodes = {n["id"]: n for n in meta["resolve"]["nodes"]}
-    root = meta["resolve"]["root"]
-    def proc_macro(pid):  # draait alleen tijdens het compileren, komt niet in de exe
-        return any("proc-macro" in t["kind"] for t in pkgs[pid]["targets"])
+IN_EXE, BUILD = "in exe", "bij bouwen"
 
-    seen, todo = set(), [root]
+
+def _walk(meta, kinds, skip=lambda pid: False):
+    nodes = {n["id"]: n for n in meta["resolve"]["nodes"]}
+    seen, todo = set(), [meta["resolve"]["root"]]
     while todo:
         cur = todo.pop()
         for dep in nodes[cur]["deps"]:
-            if any(k["kind"] is None for k in dep["dep_kinds"]) and dep["pkg"] not in seen \
-                    and not proc_macro(dep["pkg"]):
-                seen.add(dep["pkg"])
-                todo.append(dep["pkg"])
-    return sorted((pkgs[i] for i in seen), key=lambda p: (p["name"].lower(), p["version"]))
+            pid = dep["pkg"]
+            if pid in seen or skip(pid) or not any(k["kind"] in kinds for k in dep["dep_kinds"]):
+                continue
+            seen.add(pid)
+            todo.append(pid)
+    return seen
+
+
+def packages(meta):
+    """[(pakket, soort)]: alle gewone en build-afhankelijkheden, zonder de root zelf.
+
+    'in exe': via gewone afhankelijkheden, zonder proc-macro's.
+    'bij bouwen': de rest (build-scripts, proc-macro's en wat die gebruiken).
+    """
+    pkgs = {p["id"]: p for p in meta["packages"]}
+
+    def proc_macro(pid):
+        return any("proc-macro" in t["kind"] for t in pkgs[pid]["targets"])
+
+    runtime = _walk(meta, {None}, skip=proc_macro)
+    everything = _walk(meta, {None, "build"})
+    out = [(pkgs[i], IN_EXE if i in runtime else BUILD) for i in everything]
+    return sorted(out, key=lambda x: (x[0]["name"].lower(), x[0]["version"]))
+
+
+# ---------------------------------------------------------------- Rust-standaardbibliotheek
+
+RUST_MIT = """\
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+"""
+
+
+def rust_std_section():
+    return "\n".join([
+        "## Rust-standaardbibliotheek\n",
+        "Elke Rust-exe bevat delen van de Rust-standaardbibliotheek (`std`, `core`, `alloc`).",
+        "",
+        "- Licentie: MIT OR Apache-2.0. Copyright: The Rust Project Developers "
+        "(zie https://thanks.rust-lang.org).",
+        "- `library/core/src/unicode`: Unicode-3.0, Copyright 1991-2024 Unicode, Inc. "
+        "De tekst van die licentie staat hieronder bij de Unicode-crates.",
+        "- De Apache-2.0-tekst staat hieronder bij de crates die hem ook gebruiken.",
+        "- Het volledige overzicht, met de crates die de standaardbibliotheek zelf gebruikt, "
+        "staat in `COPYRIGHT-library.html` bij de Rust-toolchain "
+        "(`rustup component add rust-docs`, map `share/doc/rust`).",
+        "",
+        "MIT-licentie van de Rust-standaardbibliotheek:\n",
+        fence(RUST_MIT),
+    ])
 
 
 def license_files(pkg):
@@ -121,9 +190,11 @@ def fence(text):
     return "````text\n" + text.rstrip() + "\n````\n"
 
 
-def main():
+def main(argv):
+    check = "--check" in argv
     meta = metadata()
-    pkgs = runtime_packages(meta)
+    listed = packages(meta)
+    pkgs = [p for p, _ in listed]
 
     texts = {}  # hash -> (tekst, [crates])
     missing = []
@@ -141,11 +212,14 @@ def main():
     md = ["# Licenties van derden\n",
           "md-view.exe bevat code van de onderstaande projecten. Hun licenties staan hieronder.",
           "Dit bestand is gemaakt met `python tools/third_party.py`; maak het opnieuw na een update van de crates.\n",
+          rust_std_section(),
           "## Crates\n",
-          "| Crate | Versie | Licentie | Bron |", "|---|---|---|---|"]
-    for p in pkgs:
+          f"*{IN_EXE}*: de code zit in md-view.exe. *{BUILD}*: draait alleen tijdens het bouwen "
+          "(build-script of proc-macro), maar kan code of gegevens in de exe zetten.\n",
+          "| Crate | Versie | Licentie | Soort | Bron |", "|---|---|---|---|---|"]
+    for p, kind in listed:
         repo = p.get("repository") or f"https://crates.io/crates/{p['name']}"
-        md.append(f"| {p['name']} | {p['version']} | {p.get('license') or '?'} | {repo} |")
+        md.append(f"| {p['name']} | {p['version']} | {p.get('license') or '?'} | {kind} | {repo} |")
     md.append("")
 
     md.append("## Licentieteksten\n")
@@ -172,12 +246,25 @@ def main():
             md.append(fence(text))
             md.append("</details>\n")
 
-    OUT.write_text("\n".join(md), encoding="utf-8", newline="\n")
-    print(f"{OUT.name}: {len(pkgs)} crates, {len(texts)} unieke licentieteksten, "
-          f"{len(missing)} zonder licentiebestand"
-          + (f", {len(syn)} syntaxdefinities" if tf else ""))
+    new = "\n".join(md)
+    n_exe = sum(1 for _, k in listed if k == IN_EXE)
+    summary = (f"{OUT.name}: {len(pkgs)} crates ({n_exe} {IN_EXE}), {len(texts)} unieke "
+               f"licentieteksten, {len(missing)} zonder licentiebestand"
+               + (f", {len(syn)} syntaxdefinities" if tf else ""))
     for p in missing:
         print(f"  zonder licentiebestand: {p['name']} {p['version']} ({p.get('license')})")
+
+    if check:
+        old = OUT.read_text(encoding="utf-8") if OUT.exists() else ""
+        if old.replace("\r\n", "\n") != new:
+            print(f"{OUT.name} is verouderd: maak het opnieuw met `python tools/third_party.py`.")
+            return 1
+        print(f"{OUT.name} is actueel.")
+        return 0
+
+    OUT.write_text(new, encoding="utf-8", newline="\n")
+    print(summary)
+    return 0
 
 
 def syntaxes_sorted(items):
@@ -185,4 +272,4 @@ def syntaxes_sorted(items):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))
