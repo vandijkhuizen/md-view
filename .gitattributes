@@ -5,4 +5,4 @@ src/github.css linguist-detectable=false
 *.ps1 linguist-detectable=false
 # Ingebakken Mermaid (tools/mermaid.py): telt niet mee en geen diff van de geminificeerde bundel.
 src/vendor/** linguist-vendored
-src/vendor/mermaid/mermaid.min.js -diff
+src/vendor/mermaid/mermaid.min.js -diff -text
