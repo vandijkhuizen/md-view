@@ -30,11 +30,22 @@ jobs:
       - name: Release-build md-view
         if: runner.os == 'Windows'
         run: cargo build --release
+      - name: Licentie-overzicht controleren
+        if: runner.os == 'Windows'
+        shell: bash
+        # Alleen een waarschuwing, zodat Dependabot-PR's niet vastlopen; het artifact krijgt hieronder
+        # hoe dan ook een vers overzicht.
+        run: |
+          python tools/third_party.py --check || echo "::warning file=THIRD-PARTY-LICENSES.md::Verouderd: maak het opnieuw met 'python tools/third_party.py' en commit het."
+      - name: Exe en licenties samen verpakken
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          python tools/third_party.py
+          mkdir dist
+          cp target/release/md-view.exe LICENSE THIRD-PARTY-LICENSES.md dist/
       - uses: actions/upload-artifact@v7
         if: runner.os == 'Windows'
         with:
           name: md-view
-          path: |
-            target/release/md-view.exe
-            LICENSE
-            THIRD-PARTY-LICENSES.md
+          path: dist/
