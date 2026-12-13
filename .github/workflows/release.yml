@@ -23,7 +23,7 @@ jobs:
     env:
       SIGNEREN: ${{ vars.ARTIFACT_SIGNING_ACCOUNT != '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
 
@@ -83,13 +83,13 @@ jobs:
           $version = (Select-String Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"').Matches[0].Groups[1].Value
           $dir = New-Item -ItemType Directory -Force dist
           Copy-Item target\installer\md-view.msi "$dir\md-view-$version.msi"
-          Copy-Item target\release\md-view.exe $dir
+          Copy-Item target\release\md-view.exe, LICENSE, THIRD-PARTY-LICENSES.md $dir
           Get-ChildItem $dir | ForEach-Object {
             $sig = Get-AuthenticodeSignature $_.FullName
             Write-Host "$($_.Name): $($sig.Status) $($sig.SignerCertificate.Subject)"
           }
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: md-view-release
           path: dist/*

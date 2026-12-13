@@ -33,6 +33,6 @@ if (-not $SkipCargo) {
     Invoke-Checked cargo @("build", "--release", "--manifest-path", (Join-Path $root "Cargo.toml"))
 }
 Invoke-Checked wix @("build", "-arch", "x64",
-    "-d", "Version=$version", "-d", "BinDir=$bin",
+    "-d", "Version=$version", "-d", "BinDir=$bin", "-d", "RootDir=$root",
     "-o", $msi, (Join-Path $PSScriptRoot "md-view.wxs"))
 Write-Host "Gemaakt: $msi"

@@ -25,6 +25,12 @@
       <Component>
         <File Id="MdViewExe" Source="$(BinDir)\md-view.exe" KeyPath="yes" />
       </Component>
+      <Component>
+        <File Id="License" Source="$(RootDir)\LICENSE" Name="LICENSE.txt" KeyPath="yes" />
+      </Component>
+      <Component>
+        <File Id="ThirdPartyLicenses" Source="$(RootDir)\THIRD-PARTY-LICENSES.md" KeyPath="yes" />
+      </Component>
 
       <!-- Zelfde registratie als koppel-md.ps1, maar in HKLM. -->
       <Component Id="Koppeling">

@@ -25,6 +25,7 @@ Niet (nog): Mermaid-diagrammen, emoji-codes zoals `:tada:`, en een link naar een
 | `src/main.rs` | Leest het bestand, zet het om met [comrak](https://crates.io/crates/comrak) (GFM) en opent het in Edge |
 | `src/github.css` | GitHub-achtige opmaak, licht en donker, plus kleuren voor de syntect-klassen |
 | `koppel-md.ps1` | Registreert md-view als *Markdown-viewer* voor `.md` en `.markdown` (alleen HKCU) |
+| `tools/third_party.py` | Maakt `THIRD-PARTY-LICENSES.md` met de licenties van alles wat in de exe komt |
 
 Syntaxkleuring komt van [syntect](https://crates.io/crates/syntect) met de extra syntaxen van [two-face](https://crates.io/crates/two-face). De `onig`-variant is nodig: met `fancy-regex` slaat two-face onder meer PowerShell over.
 
@@ -67,3 +68,11 @@ Ongedaan maken: `.\koppel-md.ps1 -Verwijder`.
 ## Licentie
 
 [MIT](LICENSE)
+
+md-view.exe bevat code van andere projecten: de Rust-standaardbibliotheek, crates, Oniguruma en de syntaxdefinities van two-face. Hun licenties staan in [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md); geef dat bestand mee als je de exe verspreidt. Na een update van de crates maak je het opnieuw met:
+
+```powershell
+python tools/third_party.py
+```
+
+De CI waarschuwt als het bestand in de repo verouderd is, en zet altijd een vers overzicht naast `md-view.exe` in de download.
