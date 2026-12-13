@@ -30,8 +30,14 @@ jobs:
       - name: Release-build md-view
         if: runner.os == 'Windows'
         run: cargo build --release
+      - name: Installer bouwen (zonder handtekening)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: .\installer\build.ps1 -SkipCargo
       - uses: actions/upload-artifact@v4
         if: runner.os == 'Windows'
         with:
           name: md-view
-          path: target/release/md-view.exe
+          path: |
+            target/release/md-view.exe
+            target/installer/md-view.msi

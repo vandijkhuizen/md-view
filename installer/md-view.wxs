@@ -1,0 +1,52 @@
+<!--
+  MSI voor md-view: zet md-view.exe in Program Files\SEVENP\md-view en
+  registreert hem als "Markdown-viewer" voor .md en .markdown (voor alle gebruikers).
+  Daarna kies je hem zelf als standaard via Openen met; Windows laat een
+  installer de standaard-app niet instellen.
+  Bouwen: installer\build.ps1
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="md-view"
+           Manufacturer="SEVENP"
+           Version="$(Version)"
+           UpgradeCode="3d9b5e72-84c1-4a0f-b6e3-5f27c1d08a94"
+           Scope="perMachine">
+    <SummaryInformation Description="Markdown-viewer in GitHub-stijl" />
+    <MajorUpgrade DowngradeErrorMessage="Er is al een nieuwere versie van md-view geïnstalleerd." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="SevenpFolder" Name="SEVENP">
+        <Directory Id="INSTALLFOLDER" Name="md-view" />
+      </Directory>
+    </StandardDirectory>
+
+    <ComponentGroup Id="Programma" Directory="INSTALLFOLDER">
+      <Component>
+        <File Id="MdViewExe" Source="$(BinDir)\md-view.exe" KeyPath="yes" />
+      </Component>
+
+      <!-- Zelfde registratie als koppel-md.ps1, maar in HKLM. -->
+      <Component Id="Koppeling">
+        <RegistryKey Root="HKLM" Key="Software\Classes\MdView.Markdown">
+          <RegistryValue Type="string" Value="Markdown-document" KeyPath="yes" />
+          <RegistryValue Name="FriendlyTypeName" Type="string" Value="Markdown-document" />
+          <RegistryValue Key="DefaultIcon" Type="string" Value="&quot;[#MdViewExe]&quot;,0" />
+          <RegistryValue Key="shell\open\command" Type="string" Value="&quot;[#MdViewExe]&quot; &quot;%1&quot;" />
+        </RegistryKey>
+        <RegistryKey Root="HKLM" Key="Software\Classes\Applications\md-view.exe">
+          <RegistryValue Name="FriendlyAppName" Type="string" Value="Markdown-viewer" />
+          <RegistryValue Key="shell\open\command" Type="string" Value="&quot;[#MdViewExe]&quot; &quot;%1&quot;" />
+          <RegistryValue Key="SupportedTypes" Name=".md" Type="string" Value="" />
+          <RegistryValue Key="SupportedTypes" Name=".markdown" Type="string" Value="" />
+        </RegistryKey>
+        <RegistryValue Root="HKLM" Key="Software\Classes\.md\OpenWithProgids" Name="MdView.Markdown" Type="string" Value="" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\.markdown\OpenWithProgids" Name="MdView.Markdown" Type="string" Value="" />
+      </Component>
+    </ComponentGroup>
+
+    <Feature Id="Hoofd">
+      <ComponentGroupRef Id="Programma" />
+    </Feature>
+  </Package>
+</Wix>
