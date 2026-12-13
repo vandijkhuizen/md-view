@@ -44,6 +44,12 @@ jobs:
           python tools/third_party.py
           mkdir dist
           cp target/release/md-view.exe LICENSE THIRD-PARTY-LICENSES.md dist/
+      - name: Installer bouwen (zonder handtekening)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          .\installer\build.ps1 -SkipCargo
+          Copy-Item target\installer\md-view.msi dist\
       - uses: actions/upload-artifact@v7
         if: runner.os == 'Windows'
         with:
