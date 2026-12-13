@@ -30,7 +30,7 @@ Syntaxkleuring komt van [syntect](https://crates.io/crates/syntect) met de extra
 
 ## Installeren
 
-Download `md-view-<versie>.msi` van de [releases](../../releases). Die zet `md-view.exe` in `C:\Program Files\SEVENP\md-view` en registreert hem voor alle gebruikers als *Markdown-viewer* voor `.md` en `.markdown`, zodat `koppel-md.ps1` niet meer nodig is. Kies hem daarna zelf als standaard (zie *Koppelen aan .md*). Zelf bouwen: `.\installer\build.ps1` (vereist ook de .NET SDK). Signeren en releases: zie [installer/SIGNEREN.md](installer/SIGNEREN.md).
+Download `md-view-<versie>.msi` van de [releases](../../releases). Die zet `md-view.exe` in `C:\Program Files\SEVENP\md-view` en registreert hem voor alle gebruikers als *Markdown-viewer* voor `.md` en `.markdown`, zodat `koppel-md.ps1` niet meer nodig is. Heb je dat script eerder gedraaid, voer dan eerst `.\koppel-md.ps1 -Verwijder` uit: de koppeling van het script gaat voor die van de installer. Kies hem daarna zelf als standaard (zie *Koppelen aan .md*). Zelf bouwen: `.\installer\build.ps1` (vereist ook de .NET SDK). Signeren en releases: zie [installer/SIGNEREN.md](installer/SIGNEREN.md).
 
 Krijg je *Uw organisatie heeft deze app geblokkeerd*, dan blokkeert een Defender ASR-regel de exe. Zie [installer/SIGNEREN.md](installer/SIGNEREN.md#defender-asr) voor de uitzondering.
 

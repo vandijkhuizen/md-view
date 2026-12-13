@@ -12,7 +12,7 @@
            UpgradeCode="3d9b5e72-84c1-4a0f-b6e3-5f27c1d08a94"
            Scope="perMachine">
     <SummaryInformation Description="Markdown-viewer in GitHub-stijl" />
-    <MajorUpgrade DowngradeErrorMessage="Er is al een nieuwere versie van md-view geïnstalleerd." />
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="Er is al een nieuwere versie van md-view geïnstalleerd." />
     <MediaTemplate EmbedCab="yes" />
 
     <StandardDirectory Id="ProgramFiles64Folder">
