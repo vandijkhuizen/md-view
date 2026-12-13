@@ -11,12 +11,13 @@ dubbelklik op .md ──▶ md-view.exe ──▶ HTML in %TEMP%\md-view ──�
 - Koppen met ankers, tabellen, takenlijsten, doorhalen, automatische links en voetnoten
 - GitHub-alerts: `> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`
 - Codeblokken met syntaxkleuring, ook PowerShell, TOML en TypeScript
+- Mermaid-diagrammen in ```` ```mermaid ````-blokken; klik op een breed diagram voor ware grootte
 - HTML in Markdown, zoals `<details>` en `<kbd>`
 - YAML-front matter als tabel
 - Relatieve afbeeldingen en links (via `<base href>` naar de map van het bestand)
 - Licht en donker thema, volgt het Windows-thema
 
-Niet (nog): Mermaid-diagrammen, emoji-codes zoals `:tada:`, en een link naar een ander `.md`-bestand opent dat als platte tekst.
+Niet (nog): emoji-codes zoals `:tada:`, en een link naar een ander `.md`-bestand opent dat als platte tekst.
 
 ## Onderdelen
 
@@ -25,6 +26,8 @@ Niet (nog): Mermaid-diagrammen, emoji-codes zoals `:tada:`, en een link naar een
 | `src/main.rs` | Leest het bestand, zet het om met [comrak](https://crates.io/crates/comrak) (GFM) en opent het in Edge |
 | `src/github.css` | GitHub-achtige opmaak, licht en donker, plus kleuren voor de syntect-klassen |
 | `koppel-md.ps1` | Registreert md-view als *Markdown-viewer* voor `.md` en `.markdown` (alleen HKCU) |
+| `src/vendor/mermaid/` | Mermaid (JavaScript), ingebakken in de exe; alleen in de pagina als er een diagram is |
+| `tools/mermaid.py` | Haalt Mermaid op van npm (met hashcontrole) en maakt het licentie-overzicht van de bundel |
 | `tools/third_party.py` | Maakt `THIRD-PARTY-LICENSES.md` met de licenties van alles wat in de exe komt |
 
 Syntaxkleuring komt van [syntect](https://crates.io/crates/syntect) met de extra syntaxen van [two-face](https://crates.io/crates/two-face). De `onig`-variant is nodig: met `fancy-regex` slaat two-face onder meer PowerShell over.
@@ -69,10 +72,16 @@ Ongedaan maken: `.\koppel-md.ps1 -Verwijder`.
 
 [MIT](LICENSE)
 
-md-view.exe bevat code van andere projecten: de Rust-standaardbibliotheek, crates, Oniguruma en de syntaxdefinities van two-face. Hun licenties staan in [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md); geef dat bestand mee als je de exe verspreidt. Na een update van de crates maak je het opnieuw met:
+md-view.exe bevat code van andere projecten: de Rust-standaardbibliotheek, crates, Oniguruma, de syntaxdefinities van two-face en Mermaid met de npm-pakketten die het bundelt. Hun licenties staan in [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md); geef dat bestand mee als je de exe verspreidt. Na een update van de crates maak je het opnieuw met:
 
 ```powershell
 python tools/third_party.py
+```
+
+Mermaid bijwerken naar een andere versie, daarna het overzicht opnieuw maken:
+
+```powershell
+python tools/mermaid.py 12.4.1
 ```
 
 De CI waarschuwt als het bestand in de repo verouderd is, en zet altijd een vers overzicht naast `md-view.exe` in de download.

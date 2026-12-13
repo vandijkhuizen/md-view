@@ -4,8 +4,8 @@
 //!   md-view.exe <bestand.md>                 opent het bestand in Edge (app-venster)
 //!   md-view.exe <bestand.md> --out <x.html>  schrijft alleen de HTML (voor tests)
 //!
-//! Alles werkt offline: de opmaak (comrak), syntaxkleuring (syntect + two-face)
-//! en de stijl (github.css) zitten in de exe.
+//! Alles werkt offline: de opmaak (comrak), syntaxkleuring (syntect + two-face),
+//! diagrammen (Mermaid) en de stijl (github.css) zitten in de exe.
 
 #![windows_subsystem = "windows"]
 
@@ -23,6 +23,38 @@ use comrak::{
 };
 
 const CSS: &str = include_str!("github.css");
+/// Mermaid (zie tools/mermaid.py); alleen in de pagina als er een mermaid-blok is.
+const MERMAID_JS: &str = include_str!("vendor/mermaid/mermaid.min.js");
+/// Zet de ```mermaid-blokken om in diagrammen, in licht of donker thema zoals de pagina.
+const MERMAID_START: &str = r#"
+for (const pre of document.querySelectorAll('pre[lang="mermaid"]')) {
+  const div = document.createElement('div');
+  div.className = 'mermaid';
+  div.textContent = pre.textContent;
+  pre.replaceWith(div);
+}
+mermaid.initialize({
+  startOnLoad: false,
+  securityLevel: 'strict',
+  theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default',
+});
+// suppressErrors: een fout in één diagram (dat dan een foutmelding toont) houdt de rest niet tegen.
+mermaid.run({ querySelector: '.mermaid', suppressErrors: true }).finally(() => {
+  // Brede diagrammen passen in de pagina; een klik wisselt naar ware grootte (met schuifbalk).
+  for (const div of document.querySelectorAll('.mermaid')) {
+    const svg = div.querySelector('svg');
+    if (!svg || svg.viewBox.baseVal.width <= div.clientWidth) continue;
+    div.classList.add('zoombaar');
+    div.title = 'Klik voor ware grootte';
+    div.addEventListener('click', () => {
+      const groot = div.classList.toggle('ware-grootte');
+      svg.style.width = groot ? svg.viewBox.baseVal.width + 'px' : '';
+      svg.style.maxWidth = groot ? 'none' : '';
+      div.title = groot ? 'Klik om passend te maken' : 'Klik voor ware grootte';
+    });
+  }
+});
+"#;
 
 fn main() {
     let args: Vec<String> = env::args().collect();
@@ -73,6 +105,11 @@ fn pagina(src: &Path) -> std::io::Result<String> {
     let (front, body_md) = front_matter(text);
 
     let body = render(body_md);
+    let scripts = if heeft_mermaid(&body) {
+        format!("<script>{MERMAID_JS}</script><script>{MERMAID_START}</script>")
+    } else {
+        String::new()
+    };
     let abs = fs::canonicalize(src).unwrap_or(src.to_path_buf());
     let dir = abs.parent().map(Path::to_path_buf).unwrap_or_default();
     let base = file_url(&dir) + "/";
@@ -92,7 +129,7 @@ fn pagina(src: &Path) -> std::io::Result<String> {
 <body><div class="topbar">{shown}</div>
 <article class="markdown-body">
 {front}{body}
-</article></body></html>"#,
+</article>{scripts}</body></html>"#,
         base = esc(&base),
         shown = esc(&shown),
     ))
@@ -122,6 +159,15 @@ fn render(md: &str) -> String {
 
     // tasklist_classes geeft de taakvakjes al de GitHub-klasse task-list-item-checkbox.
     markdown_to_html_with_plugins(md, &o, &p)
+}
+
+/// Of de HTML een ```mermaid-blok bevat (comrak zet de taal in <pre ... lang="mermaid">).
+fn heeft_mermaid(html: &str) -> bool {
+    html.split("<pre").skip(1).any(|tag| {
+        tag.split('>')
+            .next()
+            .is_some_and(|attrs| attrs.contains(r#"lang="mermaid""#))
+    })
 }
 
 /// YAML-front matter (tussen --- regels) toont GitHub als tabel.
@@ -269,6 +315,14 @@ mod tests {
     fn powershell_kleuring() {
         let h = render("```powershell\n$a = Get-ChildItem\n```\n");
         assert!(h.contains("<span class="), "{h}");
+    }
+
+    #[test]
+    fn mermaid_blok() {
+        let h = render("```mermaid\nflowchart LR\n  A -- \"x\" --> B\n```\n");
+        assert!(heeft_mermaid(&h), "{h}");
+        assert!(!heeft_mermaid(&render("```rust\nfn main() {}\n```\n")));
+        assert!(!MERMAID_JS.to_ascii_lowercase().contains("</script"));
     }
 
     #[test]
