@@ -34,4 +34,7 @@ jobs:
         if: runner.os == 'Windows'
         with:
           name: md-view
-          path: target/release/md-view.exe
+          path: |
+            target/release/md-view.exe
+            LICENSE
+            THIRD-PARTY-LICENSES.md
