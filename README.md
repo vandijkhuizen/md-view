@@ -1,0 +1,59 @@
+# md-view
+
+Toont Markdown-bestanden (`.md`) in GitHub-stijl in een licht Edge-venster. Volledig offline: de opmaak, syntaxkleuring en stijl zitten in de exe.
+
+```
+dubbelklik op .md ──▶ md-view.exe ──▶ HTML in %TEMP%\md-view ──▶ Edge --app-venster
+```
+
+## Wat het toont
+
+- Koppen met ankers, tabellen, takenlijsten, doorhalen, automatische links en voetnoten
+- GitHub-alerts: `> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`
+- Codeblokken met syntaxkleuring, ook PowerShell, TOML en TypeScript
+- HTML in Markdown, zoals `<details>` en `<kbd>`
+- YAML-front matter als tabel
+- Relatieve afbeeldingen en links (via `<base href>` naar de map van het bestand)
+- Licht en donker thema, volgt het Windows-thema
+
+Niet (nog): Mermaid-diagrammen, emoji-codes zoals `:tada:`, en een link naar een ander `.md`-bestand opent dat als platte tekst.
+
+## Onderdelen
+
+| Bestand | Wat |
+|---|---|
+| `src/main.rs` | Leest het bestand, zet het om met [comrak](https://crates.io/crates/comrak) (GFM) en opent het in Edge |
+| `src/github.css` | GitHub-achtige opmaak, licht en donker, plus kleuren voor de syntect-klassen |
+| `koppel-md.ps1` | Registreert md-view als *Markdown-viewer* voor `.md` en `.markdown` (alleen HKCU) |
+
+Syntaxkleuring komt van [syntect](https://crates.io/crates/syntect) met de extra syntaxen van [two-face](https://crates.io/crates/two-face). De `onig`-variant is nodig: met `fancy-regex` slaat two-face onder meer PowerShell over.
+
+## Bouwen
+
+```powershell
+cargo build --release
+```
+
+Let op: blokkeert een Defender ASR-regel onbekende programma's, dan mislukt het bouwen al op de build-scripts van de crates (`Toegang geweigerd`). Bouw dan in een map met een uitzondering, bijvoorbeeld:
+
+```powershell
+$env:CARGO_TARGET_DIR = "<map met ASR-uitzondering>"
+cargo build --release
+```
+
+## Gebruiken
+
+```powershell
+md-view.exe <bestand.md>                 # opent in Edge
+md-view.exe <bestand.md> --out x.html    # schrijft alleen de HTML (voor tests)
+```
+
+## Koppelen aan .md
+
+```powershell
+.\koppel-md.ps1 -Exe "<pad naar>\md-view.exe"
+```
+
+Daarna zelf als standaard kiezen: rechtsklik op een `.md`-bestand → *Openen met* → *Andere app kiezen* → *Markdown-viewer* → *Altijd*. Windows laat een programma de standaard-app niet zelf instellen.
+
+Ongedaan maken: `.\koppel-md.ps1 -Verwijder`.
