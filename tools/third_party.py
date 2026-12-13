@@ -14,6 +14,8 @@ Gebruik (vanuit de repo-map, na `cargo fetch`):
 - Oniguruma: de C-bibliotheek die onig_sys meebouwt, met zijn eigen COPYING.
 - two-face: de licenties van de meegeleverde syntaxdefinities die vermelding vereisen
   (uit generated/acknowledgements_full.bin in de crate).
+- Mermaid: de JavaScript-bundel voor diagrammen en de npm-pakketten die erin zitten
+  (src/vendor/mermaid/LICENSES.md, gemaakt met tools/mermaid.py).
 
 Met --check wordt niets geschreven: het script meldt alleen of het bestand verouderd is
 (exitcode 1). De CI gebruikt dat voor een waarschuwing.
@@ -245,6 +247,10 @@ def main(argv):
             md.append(f"<details>\n<summary>{rel} ({ty})</summary>\n")
             md.append(fence(text))
             md.append("</details>\n")
+
+    mermaid = ROOT / "src" / "vendor" / "mermaid" / "LICENSES.md"
+    if mermaid.exists():
+        md.append(mermaid.read_text(encoding="utf-8").replace("\r\n", "\n"))
 
     new = "\n".join(md)
     n_exe = sum(1 for _, k in listed if k == IN_EXE)

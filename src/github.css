@@ -118,3 +118,9 @@ body { margin: 0; color: var(--fg); background: var(--bg);
 .markdown-body pre .markup.inserted { color: var(--tip); background: var(--ins-bg) !important; }
 .markdown-body pre .markup.bold { font-weight: bold; } .markdown-body pre .markup.italic { font-style: italic; }
 .markdown-body pre .invalid { color: var(--caution); }
+
+/* Mermaid-diagrammen (```mermaid) */
+.markdown-body .mermaid { margin: 0 0 16px; overflow-x: auto; text-align: center; }
+.markdown-body .mermaid svg { max-width: 100%; height: auto; }
+.markdown-body .mermaid.zoombaar { cursor: zoom-in; }
+.markdown-body .mermaid.ware-grootte { cursor: zoom-out; text-align: left; }
