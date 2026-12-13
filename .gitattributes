@@ -1,0 +1,5 @@
+# Taalstatistiek op GitHub (linguist): md-view is een Rust-project.
+# Hulpscripts en de ingebakken stijl tellen niet mee, anders staan Python of CSS bovenaan.
+tools/** linguist-detectable=false
+src/github.css linguist-detectable=false
+*.ps1 linguist-detectable=false
