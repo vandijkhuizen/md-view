@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<title>md-view</title>
+<style>
+:root{--balk:#f6f8fa;--rand:#d1d9e0;--tekst:#1f2328;--zacht:#59636e;--actief:#ffffff;--hover:#eaeef2}
+@media (prefers-color-scheme:dark){:root{--balk:#151b23;--rand:#3d444d;--tekst:#f0f6fc;--zacht:#9198a1;--actief:#0d1117;--hover:#262c36}}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;background:var(--actief);color:var(--tekst);
+  font:13px -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+#tabs{display:flex;gap:2px;padding:6px 8px 0;flex:none;overflow-x:auto;scrollbar-width:thin;
+  background:var(--balk);border-bottom:1px solid var(--rand)}
+.tab{display:flex;align-items:center;gap:4px;max-width:240px;margin-bottom:-1px;padding:5px 4px 5px 12px;
+  border:1px solid transparent;border-bottom:0;border-radius:6px 6px 0 0;color:var(--zacht);
+  white-space:nowrap;user-select:none;cursor:default}
+.tab:hover{background:var(--hover)}
+.tab.actief{background:var(--actief);border-color:var(--rand);color:var(--tekst)}
+.tab .naam{overflow:hidden;text-overflow:ellipsis}
+.tab button{flex:none;width:20px;height:20px;padding:0;border:0;border-radius:4px;background:none;
+  color:inherit;font-size:15px;line-height:1;cursor:pointer;opacity:.6}
+.tab button:hover{background:var(--hover);opacity:1}
+#melding{display:none;padding:8px 12px;background:#fff8c5;color:#1f2328;border-bottom:1px solid #d4a72c}
+#docs{position:relative;flex:1}
+/* Niet display:none: Mermaid moet in verborgen tabbladen kunnen meten. */
+#docs iframe{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden}
+#docs iframe.actief{visibility:visible}
+#leeg{display:none;padding:48px;text-align:center;color:var(--zacht)}
+</style></head>
+<body>
+<div id="tabs" role="tablist"></div>
+<div id="melding" role="status"></div>
+<div id="docs"><div id="leeg">Geen bestanden open. Open een .md-bestand om het hier te tonen.</div></div>
+<script>
+const balk = document.getElementById('tabs');
+const docs = document.getElementById('docs');
+const melding = document.getElementById('melding');
+const leeg = document.getElementById('leeg');
+const tabs = new Map(); // id -> {knop, frame, gen, naam}
+let actief = null, focusSeq = 0;
+
+function kies(id) {
+  actief = tabs.has(id) ? id : null;
+  for (const [i, t] of tabs) {
+    const a = i === actief;
+    t.knop.classList.toggle('actief', a);
+    t.knop.setAttribute('aria-selected', a);
+    t.frame.classList.toggle('actief', a);
+  }
+  const t = tabs.get(actief);
+  leeg.style.display = t ? 'none' : 'block';
+  document.title = 'md-view · ' + (t ? t.naam : 'geen bestanden');
+  if (t) t.knop.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+
+function maak(t) {
+  const knop = document.createElement('div');
+  knop.className = 'tab';
+  knop.setAttribute('role', 'tab');
+  knop.title = t.pad;
+  const naam = document.createElement('span');
+  naam.className = 'naam';
+  naam.textContent = t.naam;
+  const x = document.createElement('button');
+  x.textContent = '×';
+  x.title = 'Sluiten';
+  x.setAttribute('aria-label', 'Sluiten');
+  knop.append(naam, x);
+  knop.addEventListener('mousedown', e => { if (e.button === 0 && e.target !== x) kies(t.id); });
+  knop.addEventListener('auxclick', e => { if (e.button === 1) sluit(t.id); });
+  x.addEventListener('click', () => sluit(t.id));
+  const frame = document.createElement('iframe');
+  frame.title = t.naam;
+  frame.addEventListener('load', () => koppel(frame));
+  frame.src = `doc/${t.id}?g=${t.gen}`;
+  balk.append(knop);
+  docs.append(frame);
+  tabs.set(t.id, { knop, frame, gen: t.gen, naam: t.naam });
+}
+
+function sluit(id) {
+  const ids = [...tabs.keys()];
+  const i = ids.indexOf(id);
+  const t = tabs.get(id);
+  if (!t) return;
+  t.knop.remove();
+  t.frame.remove();
+  tabs.delete(id);
+  fetch(`close/${id}`, { method: 'POST' });
+  if (!tabs.size) window.close();
+  if (actief === id) kies(ids[i + 1] ?? ids[i - 1]);
+}
+
+function toepassen(st) {
+  const ids = new Set(st.tabs.map(t => t.id));
+  for (const id of [...tabs.keys()]) {
+    if (!ids.has(id)) { const t = tabs.get(id); t.knop.remove(); t.frame.remove(); tabs.delete(id); }
+  }
+  for (const t of st.tabs) {
+    const x = tabs.get(t.id);
+    if (!x) maak(t);
+    else if (x.gen !== t.gen) {
+      // Opnieuw geopend: inhoud vernieuwen (replace: geen extra stap in de geschiedenis).
+      x.gen = t.gen;
+      x.frame.contentWindow.location.replace(`doc/${t.id}?g=${t.gen}`);
+    }
+  }
+  if (st.focus_seq > focusSeq) {
+    focusSeq = st.focus_seq;
+    if (st.focus != null && tabs.has(st.focus)) actief = st.focus;
+  }
+  kies(tabs.has(actief) ? actief : tabs.keys().next().value);
+}
+
+// Links in een document: #anker binnen de pagina, .md als nieuw tabblad, web in de browser.
+function koppel(frame) {
+  let doc;
+  try { doc = frame.contentDocument; } catch { return; }
+  if (!doc) return;
+  doc.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.shiftKey || e.metaKey || e.altKey) return;
+    const ruw = a.getAttribute('href');
+    if (ruw.startsWith('#')) {
+      e.preventDefault();
+      const naam = decodeURIComponent(ruw.slice(1));
+      const doel = doc.getElementById(naam) || doc.getElementsByName(naam)[0];
+      if (doel) doel.scrollIntoView();
+      else if (!naam) doc.scrollingElement.scrollTo(0, 0);
+      return;
+    }
+    const u = new URL(a.href);
+    if (u.origin === location.origin) {
+      if (/\.(md|markdown|mdown|mkd)$/i.test(u.pathname)) {
+        e.preventDefault();
+        fetch('open-f', { method: 'POST', body: u.pathname });
+      }
+      return;
+    }
+    if (u.protocol === 'http:' || u.protocol === 'https:' || u.protocol === 'mailto:') {
+      e.preventDefault();
+      window.open(u.href, '_blank', 'noopener');
+    }
+  });
+}
+
+const bron = new EventSource('events');
+bron.onmessage = e => { melding.style.display = 'none'; toepassen(JSON.parse(e.data)); };
+bron.onerror = () => {
+  melding.textContent = 'De verbinding met md-view is verbroken. Open het bestand opnieuw.';
+  melding.style.display = 'block';
+};
+</script>
+</body></html>

@@ -1,10 +1,13 @@
 # md-view
 
-Toont Markdown-bestanden (`.md`) in GitHub-stijl in een licht Edge-venster. Volledig offline: de opmaak, syntaxkleuring en stijl zitten in de exe.
+Toont Markdown-bestanden (`.md`) in GitHub-stijl in een licht Edge-venster met tabbladen. Volledig offline: de opmaak, syntaxkleuring en stijl zitten in de exe.
 
 ```
-dubbelklik op .md ──▶ md-view.exe ──▶ HTML in %TEMP%\md-view ──▶ Edge --app-venster
+1e dubbelklik ──▶ md-view.exe (blijft draaien, server op 127.0.0.1) ──▶ Edge --app-venster met tabbladen
+2e dubbelklik ──▶ md-view.exe ──▶ geeft het bestand door aan de eerste ──▶ nieuw tabblad, venster naar voren
 ```
+
+Zonder open venster stopt md-view na 30 seconden.
 
 ## Wat het toont
 
@@ -14,16 +17,27 @@ dubbelklik op .md ──▶ md-view.exe ──▶ HTML in %TEMP%\md-view ──�
 - Mermaid-diagrammen in ```` ```mermaid ````-blokken; klik op een breed diagram voor ware grootte
 - HTML in Markdown, zoals `<details>` en `<kbd>`
 - YAML-front matter als tabel
-- Relatieve afbeeldingen en links (via `<base href>` naar de map van het bestand)
+- Elk bestand in een eigen tabblad; nog eens openen ververst het tabblad
+- Relatieve afbeeldingen en links; een link naar een ander `.md`-bestand opent als tabblad
 - Licht en donker thema, volgt het Windows-thema
 
-Niet (nog): emoji-codes zoals `:tada:`, en een link naar een ander `.md`-bestand opent dat als platte tekst.
+Niet (nog): emoji-codes zoals `:tada:`.
+
+### Beveiliging van de lokale server
+
+- Luistert alleen op `127.0.0.1`, dus niet bereikbaar vanaf het netwerk en zonder firewallvraag.
+- Elke URL bevat een willekeurige sleutel. Die staat alleen in `%TEMP%\md-view\server.txt` van de gebruiker.
+- Een andere `Host`-header wordt geweigerd (tegen DNS-rebinding).
+- Levert alleen bestanden uit de map of git-repository van een geopend Markdown-bestand.
+- Scripts in Markdown draaien niet (Content-Security-Policy met nonce), net als op GitHub.
 
 ## Onderdelen
 
 | Bestand | Wat |
 |---|---|
 | `src/main.rs` | Leest het bestand, zet het om met [comrak](https://crates.io/crates/comrak) (GFM) en opent het in Edge |
+| `src/server.rs`, `src/shell.html` | Eén venster met tabbladen: lokale server en tabbladpagina |
+| `src/win.rs` | De Windows-functies (één exemplaar, venster naar voren, willekeurige sleutel) |
 | `src/github.css` | GitHub-achtige opmaak, licht en donker, plus kleuren voor de syntect-klassen |
 | `koppel-md.ps1` | Registreert md-view als *Markdown-viewer* voor `.md` en `.markdown` (alleen HKCU) |
 | `src/vendor/mermaid/` | Mermaid (JavaScript), ingebakken in de exe; alleen in de pagina als er een diagram is |
@@ -54,7 +68,7 @@ cargo build --release
 ## Gebruiken
 
 ```powershell
-md-view.exe <bestand.md>                 # opent in Edge
+md-view.exe <bestand.md>                 # opent als tabblad in het md-view-venster
 md-view.exe <bestand.md> --out x.html    # schrijft alleen de HTML (voor tests)
 ```
 
