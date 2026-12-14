@@ -1,13 +1,16 @@
 //! md-view: toont een Markdown-bestand in GitHub-stijl in een licht Edge-venster.
 //!
 //! Gebruik:
-//!   md-view.exe <bestand.md>                 opent het bestand in Edge (app-venster)
+//!   md-view.exe <bestand.md>                 opent het bestand als tabblad in het md-view-venster
 //!   md-view.exe <bestand.md> --out <x.html>  schrijft alleen de HTML (voor tests)
 //!
 //! Alles werkt offline: de opmaak (comrak), syntaxkleuring (syntect + two-face),
 //! diagrammen (Mermaid) en de stijl (github.css) zitten in de exe.
 
 #![windows_subsystem = "windows"]
+
+mod server;
+mod win;
 
 use std::{
     collections::hash_map::DefaultHasher,
@@ -63,23 +66,41 @@ fn main() {
         std::process::exit(2);
     };
     let src = PathBuf::from(src);
-    let html = match pagina(&src) {
+    if let Err(e) = fs::File::open(&src) {
+        melding(&format!("Kan {} niet openen:\n{e}", src.display()));
+        std::process::exit(1);
+    }
+
+    if let Some(i) = args.iter().position(|a| a == "--out") {
+        let out = args.get(i + 1).expect("--out zonder bestandsnaam");
+        let html = pagina(&src, &bestand_base(&src), None).expect("lezen mislukt");
+        fs::write(out, html).expect("schrijven mislukt");
+        return;
+    }
+
+    let abs = fs::canonicalize(&src).unwrap_or(src);
+    server::openen(&abs);
+}
+
+/// <base href> voor een los HTML-bestand: de map van het Markdown-bestand.
+fn bestand_base(src: &Path) -> String {
+    let abs = fs::canonicalize(src).unwrap_or(src.to_path_buf());
+    let dir = abs.parent().map(Path::to_path_buf).unwrap_or_default();
+    file_url(&dir) + "/"
+}
+
+/// Zonder md-view-server: de pagina als tijdelijk bestand in een eigen Edge-venster.
+fn los_venster(src: &Path) {
+    let html = match pagina(src, &bestand_base(src), None) {
         Ok(h) => h,
         Err(e) => {
             melding(&format!("Kan {} niet openen:\n{e}", src.display()));
             std::process::exit(1);
         }
     };
-
-    if let Some(i) = args.iter().position(|a| a == "--out") {
-        let out = args.get(i + 1).expect("--out zonder bestandsnaam");
-        fs::write(out, html).expect("schrijven mislukt");
-        return;
-    }
-
     let dir = env::temp_dir().join("md-view");
     let _ = fs::create_dir_all(&dir);
-    let abs = fs::canonicalize(&src).unwrap_or(src.clone());
+    let abs = fs::canonicalize(src).unwrap_or(src.to_path_buf());
     let mut h = DefaultHasher::new();
     abs.to_string_lossy().to_lowercase().hash(&mut h);
     let stem = src
@@ -94,11 +115,12 @@ fn main() {
         melding(&format!("Kan tijdelijk bestand niet schrijven:\n{e}"));
         std::process::exit(1);
     }
-    open_in_edge(&out);
+    open_in_edge(&file_url(&out));
 }
 
-/// Bouwt de volledige HTML-pagina voor één Markdown-bestand.
-fn pagina(src: &Path) -> std::io::Result<String> {
+/// Bouwt de volledige HTML-pagina voor één Markdown-bestand. `base` is de map voor
+/// relatieve links en afbeeldingen; `nonce` hoort bij de Content-Security-Policy.
+pub(crate) fn pagina(src: &Path, base: &str, nonce: Option<&str>) -> std::io::Result<String> {
     let bytes = fs::read(src)?;
     let text = String::from_utf8_lossy(&bytes);
     let text = text.strip_prefix('\u{feff}').unwrap_or(&text);
@@ -106,13 +128,14 @@ fn pagina(src: &Path) -> std::io::Result<String> {
 
     let body = render(body_md);
     let scripts = if heeft_mermaid(&body) {
-        format!("<script>{MERMAID_JS}</script><script>{MERMAID_START}</script>")
+        let n = nonce
+            .map(|n| format!(r#" nonce="{n}""#))
+            .unwrap_or_default();
+        format!("<script{n}>{MERMAID_JS}</script><script{n}>{MERMAID_START}</script>")
     } else {
         String::new()
     };
     let abs = fs::canonicalize(src).unwrap_or(src.to_path_buf());
-    let dir = abs.parent().map(Path::to_path_buf).unwrap_or_default();
-    let base = file_url(&dir) + "/";
     let shown = toon_pad(&abs);
     let title = esc(&src
         .file_name()
@@ -130,7 +153,7 @@ fn pagina(src: &Path) -> std::io::Result<String> {
 <article class="markdown-body">
 {front}{body}
 </article>{scripts}</body></html>"#,
-        base = esc(&base),
+        base = esc(base),
         shown = esc(&shown),
     ))
 }
@@ -217,7 +240,7 @@ fn esc(s: &str) -> String {
 }
 
 /// Verwijdert het \\?\-voorvoegsel dat canonicalize op Windows toevoegt.
-fn toon_pad(p: &Path) -> String {
+pub(crate) fn toon_pad(p: &Path) -> String {
     let s = p.to_string_lossy();
     if let Some(unc) = s.strip_prefix(r"\\?\UNC\") {
         format!(r"\\{unc}")
@@ -229,11 +252,17 @@ fn toon_pad(p: &Path) -> String {
 /// file:///-URL voor een pad, met procentcodering waar nodig.
 fn file_url(p: &Path) -> String {
     let s = toon_pad(p).replace('\\', "/");
-    let mut out = String::from(if s.starts_with("//") {
+    let begin = if s.starts_with("//") {
         "file:"
     } else {
         "file:///"
-    });
+    };
+    begin.to_string() + &pct(&s)
+}
+
+/// Procentcodering voor een URL-pad; / en : blijven staan.
+pub(crate) fn pct(s: &str) -> String {
+    let mut out = String::new();
     for b in s.bytes() {
         match b {
             b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'/' | b':' | b'-' | b'_' | b'.' | b'~' => {
@@ -245,8 +274,7 @@ fn file_url(p: &Path) -> String {
     out
 }
 
-fn open_in_edge(html: &Path) {
-    let url = file_url(html);
+pub(crate) fn open_in_edge(url: &str) {
     let kandidaten = [
         r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
         r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
@@ -262,35 +290,11 @@ fn open_in_edge(html: &Path) {
         }
     }
     // Geen Edge: open met de standaardbrowser.
-    let _ = Command::new("explorer.exe").arg(html).spawn();
+    let _ = Command::new("explorer.exe").arg(url).spawn();
 }
 
-#[cfg(windows)]
 fn melding(tekst: &str) {
-    use std::os::windows::ffi::OsStrExt;
-    #[link(name = "user32")]
-    unsafe extern "system" {
-        fn MessageBoxW(hwnd: *mut u8, text: *const u16, caption: *const u16, kind: u32) -> i32;
-    }
-    let w = |s: &str| -> Vec<u16> {
-        std::ffi::OsStr::new(s)
-            .encode_wide()
-            .chain(std::iter::once(0))
-            .collect()
-    };
-    unsafe {
-        MessageBoxW(
-            std::ptr::null_mut(),
-            w(tekst).as_ptr(),
-            w("md-view").as_ptr(),
-            0x30,
-        );
-    }
-}
-
-#[cfg(not(windows))]
-fn melding(tekst: &str) {
-    eprintln!("{tekst}");
+    win::melding(tekst);
 }
 
 #[cfg(test)]
